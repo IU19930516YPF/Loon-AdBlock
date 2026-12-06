@@ -5,8 +5,8 @@
 #!icon=https://uaena.107-174-92-178.nip.io:1443/pingme-checkin/PingMe.png
 
 [Script]
-http-request ^https:\/\/api\.pingmeapp\.net\/app\/queryBalanceAndBonus script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/PingMeSignin.js, tag=PingMe抓参, enable=true
-cron "30 8,20 * * *" script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/PingMeSignin.js, tag=PingMe签到, enable=true
+http-request ^https:\/\/api\.pingmeapp\.net\/app\/queryBalanceAndBonus script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/PingMeSignin.js?v=1.2.1, tag=PingMe抓参, enable=true
+cron "30 8,20 * * *" script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/PingMeSignin.js?v=1.2.1, tag=PingMe签到, enable=true
 
 [MITM]
 hostname = api.pingmeapp.net
