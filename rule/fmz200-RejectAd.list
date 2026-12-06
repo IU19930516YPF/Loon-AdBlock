@@ -1,5 +1,5 @@
 # 本文件来源: https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/rejectAd.list (奶思/广告拦截合集)
-# 清理记录: 已删除上游"番茄小说"整个段落，避免番茄小说App无法使用；上游无红果专属段落；其余与上游一致。（同步 2026-11-21）
+# 清理记录: 已删除上游"番茄小说"整个段落，避免番茄小说App无法使用；上游无红果专属段落；其余与上游一致。（同步 2026-12-06）
 # 103516.xyz 的两个.lsr链接已失效(域名跳转到Telegram)，未采用。
 
 #!name=广告拦截合集-规则
@@ -3189,8 +3189,7 @@ DOMAIN-SUFFIX, log.aliyuncs.com
 DOMAIN-SUFFIX, zlsdk.1rtb.net
 DOMAIN-SUFFIX, cdntips.net
 DOMAIN-SUFFIX, tfogc.com
-#DOMAIN-KEYWORD, volc
-AND,((NOT,((DOMAIN,volcengine-kdocs-cache.wpscdn.cn))), (NOT,((DOMAIN,vod-settings.volcvod.com))), (NOT,((DOMAIN,volcengine-kdocs-cache.wpscdn.cn))), (OR,((DOMAIN-KEYWORD,volc))))
+#AND,((NOT,((DOMAIN,volcengine-kdocs-cache.wpscdn.cn))), (NOT,((DOMAIN,vod-settings.volcvod.com))), (NOT,((DOMAIN,volcengine-kdocs-cache.wpscdn.cn))), (OR,((DOMAIN-KEYWORD,volc))))
 DOMAIN-KEYWORD, umeng
 DOMAIN-SUFFIX, 1a-1791.com
 DOMAIN-SUFFIX, rumble.com
