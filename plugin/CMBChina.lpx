@@ -1,0 +1,25 @@
+# ================================================================
+# CMBChina.lpx —— 招商银行去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/CMBChina.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=招商银行去广告
+#!desc=移除招商银行开屏广告与首页营销横幅。
+#!author=树先生
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/ishowshu/loon/main/icon/cmb.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rewrite]
+# 掌上生活开屏广告
+^https?:\/\/mbasecc\.(bas|bcs)\.cmbchina\.com\/Edge\/api\/mlife\.clientface\.clientservice\.api\.advertiseService\/preCacheAdvertiseSec reject-dict
+# 开屏广告
+^https?:\/\/webappcfg\.paas\.cmbchina\.com\/v\d\/func\/getmarketconfig reject-200
+# 首页横幅广告
+^https?:\/\/mbmodule-openapi\.paas\.cmbchina\.com\/graphic\/v2\/module\/graphic reject-dict
+
+[MitM]
+hostname = webappcfg.paas.cmbchina.com, mbmodule-openapi.paas.cmbchina.com, mbasecc.bas.cmbchina.com, mbasecc.bcs.cmbchina.com
