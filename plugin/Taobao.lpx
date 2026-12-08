@@ -1,0 +1,31 @@
+# ================================================================
+# Taobao.lpx —— 淘宝去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/Taobao.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 本地修正：本地修正：删除上游 `USER-AGENT,"淘宝*",REJECT` 一行（无作用域，会拦截淘宝全部请求导致 App 不可用）；保留 AND 限定的同款规则
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=淘宝去广告
+#!desc=移除淘宝与百亿补贴开屏广告，拦截埋点域名。
+#!author=树先生
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Taobao.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rule]
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+AND,((USER-AGENT,"%E6%B7%98%E5%AE%9D*"),(URL-REGEX,"^http:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch")),REJECT
+
+[Rewrite]
+# 开屏广告
+^https:\/\/heic\.alicdn\.com\/imgextra\/i\d\/[A-Za-z0-9_!]+-\d+-tps-\d+-\d+\.png_\d+x\d*q\d+\.jpg_\.heic$ reject-dict
+^https:\/\/heic\.alicdn\.com\/imgextra\/i\d\/[A-Za-z0-9_!]+-\d+-tps-\d+-\d+\.jpg_\d+x\d*q\d+\.jpg_\.heic$ reject-dict
+^https:\/\/heic\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(octopus|tps-1125-1602|tps-1080-1920|tps-1125-1950)\.(jp|pn)g_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q[59]0 reject-dict
+# 百亿补贴开屏
+^https?:\/\/gw\.alicdn\.com\/imgextra\/i\d+\/[^\/]+_!!\d+-\d+-tps-(720-1280|1080-1920|1125-1602|1242-2208)\.(jpg|png|jpeg)_[^\/]+\.webp reject-dict
+
+[MitM]
+hostname = heic.alicdn.com, gw.alicdn.com
