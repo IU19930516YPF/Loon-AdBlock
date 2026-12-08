@@ -1,0 +1,22 @@
+# ================================================================
+# GitHub.lpx —— GitHub 优化（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/GitHub.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=GitHub优化
+#!desc=修改 Accept-Language 请求头，缓解 GitHub 拉取限制。
+#!author=树先生
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/GitHub.png
+#!tag=优化
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rewrite]
+^https:\/\/(raw|gist)\.githubusercontent\.com\/ header-replace Accept-Language en-us
+^https:\/\/github\.com\/ header-replace Accept-Language en-us
+^https:\/\/api\.github\.com\/ header-replace Accept-Language en-us
+
+[MitM]
+hostname = raw.githubusercontent.com,gist.githubusercontent.com,github.com
