@@ -1,0 +1,115 @@
+# ================================================================
+# WeiboPure.lpx —— 微博去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/WeiboPure.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 脚本已 vendoring 到本仓库 script/WeiboPure.loon.js（aoomee/Loon-Adblock scripts/WeiboPure.loon.js（commit fa60c721），源头 Hey-sayiwanna）
+# 本地修正：本地修正：[Argument] 行按 Loon 原生格式整理（去掉 QX 式多余 `, false`，`tag = `→`tag=`）
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=微博去广告
+#!desc=微博与微博轻享版去广告、屏蔽投票水帖、精简首页/评论区/我的页/消息页，去除 AI 智搜与任务弹窗。
+#!author=Hey-sayiwanna
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weibo.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Argument]
+default_follow = switch, true, false, tag=默认进关注, desc=打开默认停在「关注」页，不自动跳回推荐
+hide_home_hot = switch, false, true, tag=隐藏顶栏推荐, desc=主版顶栏隐藏「推荐」仅留「关注」
+lock_hot_channels = input, "0", tag=锁定推荐频道, desc=0 为不锁定自由增删；可填「热门/实时/同城」固定频道
+block_vote = switch, true, false, tag=屏蔽投票微博, desc=过滤信息流、搜索、超话与视频流中的投票水帖
+single_col_hot = switch, false, true, tag=热搜改单列, desc=将热搜改为单列显示完整长标题
+clean_comment = switch, true, false, tag=精简评论区, desc=去掉「首评」角标与会员皇冠/等级挂件
+profile_grid = select, "8", "4", tag=我的页宫格, desc=主版「我」页面图标数量（8=两排，4=仅留第一排）
+clean_profile = switch, true, false, tag=精简我的页, desc=去除 VIP 横幅与每日签到排，保留「更多功能」自选模块
+clean_message = switch, true, false, tag=精简消息页, desc=去掉「发现群」与钱包/活动/小秘书等营销通知夹
+clean_ai = switch, true, false, tag=去除AI智搜, desc=移除帖子、视频半屏评论区与搜索中的 AI 智搜入口
+intl_msg_trends = switch, true, false, tag=轻享消息动态, desc=轻享版初始默认开启消息动态模式
+
+[Rule]
+# 微博私有 HTTPDNS 与 Spotlight 词包秒拒（严禁封禁共用网关 IP 以免误伤 m.weibo.cn / WBox 小程序）
+DOMAIN,dns.weibo.cn,REJECT
+DOMAIN,spotlight.sinaimg.cn,REJECT
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?appkey=,REJECT
+
+# 纯广告图片、曝光监播与第三方开屏 SDK 秒断（不拦 sdkapp/bootrealtime 主域以防客户端重试卡顿）
+DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
+DOMAIN,huodong.weibo.cn,REJECT
+DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN,kadmimage.biz.weibo.com,REJECT
+DOMAIN,adimg.uve.weibo.com,REJECT
+DOMAIN,adimg.vue.weibo.com,REJECT
+DOMAIN,fastimage.uve.weibo.com,REJECT
+DOMAIN,click.uve.weibo.com,REJECT
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN,preload-click.uve.weibo.com,REJECT
+DOMAIN,preload-impression.uve.weibo.com,REJECT
+DOMAIN,zymo.mps.weibo.com,REJECT
+DOMAIN,alitui.weibo.com,REJECT
+DOMAIN,alitui.weibo.com.cn,REJECT
+DOMAIN,wax.weibo.com,REJECT
+DOMAIN,wax.weibo.com.cn,REJECT
+DOMAIN,tui.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,game.weibo.com,REJECT
+DOMAIN,game.weibo.cn,REJECT
+DOMAIN,sbeacon.sina.com.cn,REJECT
+
+# 核心 API、WBox H5、图片视频 CDN 与互联 SDK 直连快速通道
+DOMAIN-SUFFIX,uve.weibo.com,DIRECT
+DOMAIN-SUFFIX,weibo.com,DIRECT
+DOMAIN-SUFFIX,weibocdn.com,DIRECT
+DOMAIN-SUFFIX,weibo.cn,DIRECT
+DOMAIN-SUFFIX,sinaimg.cn,DIRECT
+DOMAIN-SUFFIX,sina.cn,DIRECT
+DOMAIN-SUFFIX,sinajs.cn,DIRECT
+DOMAIN-SUFFIX,xdrun.com,DIRECT
+DOMAIN-SUFFIX,connect.qq.com,DIRECT
+
+[Rewrite]
+# 屏蔽启动时 SDK 监控与动态动效广告资源包预拉取
+^https?:\/\/sdkmonitor\.biz\.weibo\.com\/common-resource(?:\?|$) reject-dict
+
+# 屏蔽每点开帖子后台自动预载的「微博智搜」AI 聊天卡片与追问词生成
+^https?:\/\/ai\.s\.weibo\.com\/api\/chat\/pm\/preload\.json mock-response-body data-type=json data="{\"code\":0,\"data\":{}}" status-code=200
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/direct_messages\/ai_may_be_ask_(?:show|generate)(?:\?|$) mock-response-body data-type=json data="{\"code\":0,\"data\":{}}" status-code=200
+
+# 阻断首页左上角「超话」侧边抽屉流预载与拉取（不影响正常点进单个超话社区）
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_timeline_topic\?(?:.*&)?(?:fid|flowId|fromlog)=232590_-_left_discovery mock-response-body data-type=json data="{\"items\":[],\"moreInfo\":{\"noMore\":true}}" status-code=200
+
+# 屏蔽首页关注流顶部整排直播头像横栏
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/)?live\/media_homelist(?:\?|$) mock-response-body data-type=json data="{\"code\":100000,\"data\":[],\"msg\":\"succ\"}" status-code=200
+
+# 屏蔽点赞与刷视频突发「领金币 / 现金 / 限时宝箱红包」任务激励、自动签到弹窗及任务弹窗接口
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/task\/[\w\/]*|checkin\/(?:add|show|list|stream|popup|task|reward|info)|ug\/(?:checkin|task|gold|coin|incentive|welfare)\/[\w\/]*)(?:\?|$) mock-response-body data-type=json data="{\"status\":40000,\"show\":0,\"show_time\":0,\"msg\":\"\",\"data\":{}}" status-code=200
+
+# 屏蔽双端信息流广告拉取、评论弹幕、正向推荐流、好友气泡、每日弹窗与红包轮询
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ad\/[\w\/]*|comments\/bullet_screens|statuses\/(?:container_positive|push_info|friends\/bubble)|ug\/(?:checkin\/(?:list|stream)|read\/redpacket\/config)|push\/(?:daily|info)|!\/multimedia\/video\/red_package\/[\w\/]*|video\/(?:redpacket|tiny_video_info_show)|photo\/info|vote\/get_vote_detail|account\/recommend_interesttags|profile\/recommend_popuser)(?:\?|$) reject-dict
+
+# 屏蔽搜索框滚动热词轮询、超话底部红点与弹窗/Toast 挂件
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/chaohua\/discovery\/home_bottom\/switch|!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|!\/wbox\/\w+\/(?:home_bottom_modal|home_bottom_toast|interest_category)|!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)|search\/finder_nav_polling|hot\/hours_spotlight)(?:\?|$) reject-dict
+
+# 微博轻享版专属：本地 0ms 秒回开屏联投广告、搜索框默认推广填词、热搜推荐用户与私信绿洲树洞推荐位
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_coopen_ads(?:&|$) mock-response-body data-type=json data="{\"retcode\":0,\"info\":\"\",\"data\":{\"ad_list\":[],\"pic_ad\":[],\"gdt_video_ad_ios\":[],\"gdt_video_ad_android\":{},\"display_ad\":0,\"close_cyt\":1,\"ad_ios_id\":null,\"app_ad_ios_id\":null,\"reserve_ad_ios_id\":\"\",\"reserve_app_ad_ios_id\":\"\",\"ad_duration\":604800,\"ad_cd_interval\":604800}}" status-code=200
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_searching_info(?:&|$) mock-response-body data-type=json data="{\"retcode\":0,\"info\":\"\",\"data\":{\"expiration_time\":\"86400\",\"cards\":[{\"tip\":\"搜索微博\",\"word\":\"\"}]}}" status-code=200
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?:hot_search_users|treehole)(?:&|$) mock-response-body data-type=json data="{\"retcode\":0,\"info\":\"\",\"data\":[],\"ext\":{}}" status-code=200
+
+# 微博轻享版广点通/灵云开屏竞价与摇一摇广告决策接口 + 实时开屏快速跳过(4016)
+^https?:\/\/tqt\.weibo\.cn\/(?:api\/fortune\/decisionMaker|data\/collect\.php|sdk\/v\d+\/conf) reject-dict
+^https?:\/\/bootrealtime\.uve\.weibo\.com\/v\d+\/ad\/realtime mock-response-body data-type=json data="{\"code\":4016}" status-code=200
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) reject-dict
+
+[Script]
+# 接管「微博」主版与双端共用核心流
+http-response ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|account\/login|device\/get|remind\/unread_count|client\/(?:publisher_list|abserver_list|get_grayfeature|interrupt)|!\/client\/light_skin|checkin\/[\w\/]*|groups\/(?:allgroups(?:\/v\d+)?|timeline)|cardlist|page|0?flowpage|flowlist|searchall|search\/(?:finder|container_discover|container_timeline)|!\/huati\/discovery_home_bottom_channels|container\/(?:asyn|get_item)|statuses\/(?:(?!.*[?&]c=weicoabroad)(?:container_detail(?=\?|$)|extend|show|longtext_show_batch)|container_detail_(?:comment|mix|forward)|container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|unread_friends_timeline|unread_topic_timeline|friends\/timeline|friends_timeline|repost_timeline|video_mixtimeline)|\w{5}\/(?:statuses_unread_hot_timeline|timeline|cardlist)|comments\/(?:build_comments|mix_comments)|(?!.*[?&]c=weicoabroad)profile\/(?:me|userinfo|container_timeline|statuses\/tab|dealatt)|(?!.*[?&]c=weicoabroad)like\/set_like|friendships\/(?:create|destroy)|direct_messages\/user_list|messageflow\/notice|video\/(?:remind_info|home_channels|detail_frame|comment_half_screen|flow_video_list|flow_stream|flow_stream_cache|tiny_stream_video_list|full_screen_stream|tiny_stream_mid_detail|community_tab))(?:\?|$) script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/WeiboPure.loon.js?v=1, requires-body=true, timeout=10, tag=WeiboPure-Main, argument=[{default_follow},{hide_home_hot},{lock_hot_channels},{block_vote},{single_col_hot},{clean_comment},{profile_grid},{clean_profile},{clean_message},{clean_ai},{intl_msg_trends}]
+
+# 接管「微博轻享版」portal.php、主版私信入口与桌面图标/皮肤解锁
+http-response ^https?:\/\/(?:weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?!(?:get_coopen_ads|get_searching_info|hot_search_users|treehole|get_feedback|show|user_footprint_new|forbid_footprint)(?:&|$))\w+|new\.vip\.weibo\.cn\/(?:aj\/(?:appicon|iconstyle)\/\w+|littleskin\/preview)|dp\.im\.weibo\.cn\/entrance(?:\?|$)) script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/WeiboPure.loon.js?v=1, requires-body=true, timeout=10, tag=WeiboPure-IntlAndVip, argument=[{default_follow},{hide_home_hot},{lock_hot_channels},{block_vote},{single_col_hot},{clean_comment},{profile_grid},{clean_profile},{clean_message},{clean_ai},{intl_msg_trends}]
+
+# 接管双端开屏广告预下载清理
+http-response ^https?:\/\/(?:bootpreload\.uve\.weibo\.com\/v\d+\/ad\/preload|sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php|wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua))(?:\?|$) script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/WeiboPure.loon.js?v=1, requires-body=true, timeout=10, tag=WeiboPure-Splash
+
+[MitM]
+hostname = api.weibo.cn, mapi.weibo.com, weibointl.api.weibo.cn, dp.im.weibo.cn, *.uve.weibo.com, tqt.weibo.cn, new.vip.weibo.cn, ai.s.weibo.com, sdkmonitor.biz.weibo.com
