@@ -1,0 +1,111 @@
+# ================================================================
+# PDDPure.lpx —— 拼多多去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/PDDPure.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 脚本已 vendoring 到本仓库 script/PDDPure.loon.js（aoomee/Loon-Adblock scripts/PDDPure.loon.js（commit fa60c721））
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=拼多多去广告
+#!desc=拼多多去广告、底栏与首页精简、个人中心净化、可选隐藏商品页问一问（兼容长辈版）。
+#!author=Hey-sayiwanna
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
+#!tag=去广告
+#!system=iOS,iPadOS
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Argument]
+keep_chat = switch,true,tag=保留底栏聊天,desc=底栏保留「聊天」入口
+keep_cat_tab = switch,false,tag=保留底栏分类,desc=底栏保留「分类」入口
+clean_top_opts = select,"仅去图标","仅留推荐","保持原样",tag=精简首页顶栏,desc=首页顶部分类栏显示模式
+hide_icon_set = switch,true,tag=隐藏首页金刚区,desc=隐藏首页营销图标排
+hide_banners = switch,true,tag=隐藏大促横幅,desc=去除首页买菜横卡、大促横幅与搜索预填词
+keep_subsidy = switch,false,tag=保留百亿补贴,desc=首页保留「百亿补贴」入口
+clean_personal = switch,true,tag=精简个人中心,desc=去除月卡横幅、过期券红包、娱乐图标与底部推荐流
+clean_feed_ad = switch,true,tag=去除信息流广告,desc=剔除显式广告卡，保留正常商品流
+hide_ai = switch,false,tag=隐藏商品页问一问,desc=隐藏商品页右下角「问一问」AI 助手按钮
+
+[Rule]
+# 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道，强制核心接口回退标准 HTTPS
+AND,((DOMAIN-SUFFIX,pinduoduo.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,yangkeduo.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,pinduoduo.net),(PROTOCOL,QUIC)),REJECT
+DOMAIN,titan.pinduoduo.com,REJECT
+DOMAIN,titan-mt.pinduoduo.com,REJECT
+DOMAIN,titan.yangkeduo.com,REJECT
+DOMAIN,titan-a.pinduoduo.com,REJECT
+DOMAIN,titan-b.pinduoduo.com,REJECT
+DOMAIN,titan-c.pinduoduo.com,REJECT
+DOMAIN,titan-im.pinduoduo.com,REJECT
+DOMAIN,titan-v2.pinduoduo.com,REJECT
+DOMAIN,titan-im.yangkeduo.com,REJECT
+DOMAIN,titan-mt.yangkeduo.com,REJECT
+DOMAIN,longlink.pinduoduo.com,REJECT
+DOMAIN,quic.pinduoduo.com,REJECT
+DOMAIN,api-ipv6.pinduoduo.com,REJECT
+DOMAIN,api-ipv6.yangkeduo.com,REJECT
+DOMAIN,xg.pinduoduo.com,REJECT
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+\/ngrtt\/,REJECT
+
+# 拼多多私有 HTTPDNS 与裸 IP 加密调度通道拦截
+IP-CIDR,114.110.96.0/23,REJECT,no-resolve
+IP-CIDR,101.35.204.35/32,REJECT,no-resolve
+IP-CIDR,101.35.212.35/32,REJECT,no-resolve
+AND,((URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/d\d?\?),(USER-AGENT,*pinduoduo*)),REJECT
+AND,((URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?:\/v?\d+)?\/d\d?\?),(USER-AGENT,*pinduoduo*)),REJECT
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/d[0-9]+(?:\?|$),REJECT
+URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/d[0-9]+(?:\?|$),REJECT
+IP-CIDR,81.69.130.131/32,REJECT,no-resolve
+IP-CIDR,81.69.130.121/32,REJECT,no-resolve
+
+# 阻断 Titan 私有协议（裸 TCP 连拼多多域名或网关网段 80/443 端口，非 HTTP/HTTPS）
+AND,((DOMAIN-SUFFIX,pinduoduo.com),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN-SUFFIX,yangkeduo.com),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN-SUFFIX,pinduoduo.net),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((IP-CIDR,36.152.46.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((IP-CIDR,117.185.242.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((IP-CIDR,117.185.244.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((IP-CIDR,183.194.214.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+
+# 埋点、APM 性能日志与预推流拦截
+DOMAIN,th.pinduoduo.com,REJECT
+DOMAIN,th-a.pinduoduo.com,REJECT
+DOMAIN,th-b.pinduoduo.com,REJECT
+DOMAIN,ta.pinduoduo.com,REJECT
+DOMAIN,ta-a.pinduoduo.com,REJECT
+DOMAIN,abtk.pinduoduo.com,REJECT
+DOMAIN,apm.pinduoduo.com,REJECT
+DOMAIN,apm-a.pinduoduo.com,REJECT
+DOMAIN,cdl-1.pddpic.com,REJECT
+DOMAIN,cdl-p2.pddpic.com,REJECT
+DOMAIN,cd-1.pddpic.com,REJECT
+
+# 核心接口与静态资源直连快速通道
+DOMAIN-SUFFIX,pinduoduo.com,DIRECT
+DOMAIN-SUFFIX,pinduoduo.net,DIRECT
+DOMAIN-SUFFIX,yangkeduo.com,DIRECT
+DOMAIN-SUFFIX,pddpic.com,DIRECT
+DOMAIN-SUFFIX,pddugc.com,DIRECT
+
+[Rewrite]
+# 明文 HTTPDNS、/d5 与 /ngrtt/ 在 Rewrite 层直接断开连接
+^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/d[0-9]+(?:\?|$) reject
+^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/d[0-9]+(?:\?|$) reject
+^http:\/\/(?:114\.110\.9[67]\.[0-9]+|101\.35\.204\.35|101\.35\.212\.35|81\.69\.130\.131|81\.69\.130\.121)(?::[0-9]+)?\/ reject
+^http:\/\/(?:(?:[0-9]+\.){3}[0-9]+|xg\.pinduoduo\.com)(?::[0-9]+)?\/ngrtt\/ reject
+
+# 开屏广告、网页浮层弹窗、搜索热词推广、聊天页与个人中心/订单/收藏底部推荐瀑布流 0ms 本地回空 JSON
+^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash(?:\?|$) reject-dict
+^https?:\/\/m\.pinduoduo\.net\/(?:vlayer_tab_popup\.html|mhu_lucky_prefetch\.json) reject-dict
+^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|tyrion\/arec_list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) reject-dict
+
+[Script]
+# 一、全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询：请求阶段本地 0ms 秒回
+http-request ^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/PDDPure.loon.js?v=1, requires-body=false, timeout=8, tag=PDDPure-LocalMock
+
+# 二、接管拼多多标准版与长辈版首页、底栏/顶栏、个人中心、商品详情与订单页净化
+http-response ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+)|order\/|search(?:\?|$))|mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list)(?:\?|$) script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/PDDPure.loon.js?v=1, requires-body=true, timeout=10, argument={keep_chat,keep_cat_tab,clean_top_opts,hide_icon_set,hide_banners,keep_subsidy,clean_personal,clean_feed_ad,hide_ai}, tag=PDDPure-Core
+
+[MitM]
+hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
