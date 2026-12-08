@@ -1,0 +1,26 @@
+# ================================================================
+# Qunar.lpx —— 去哪儿去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/Qunar.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 脚本已 vendoring 到本仓库 script/Qunar.loon.js（aoomee/Loon-Adblock scripts/Qunar.loon.js（commit fa60c721））
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=去哪儿去广告
+#!desc=清理去哪儿开屏、我的页推广、内容流、行程与机票/火车票广告。
+#!author=aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/qunar.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rewrite]
+^https?:\/\/homefront\.qunar\.com\/front\/splash\/ad(?:\?|$) reject
+^https?:\/\/qde\.qunar\.com\/preload(?:\?|$) reject
+
+[Script]
+http-response ^https?:\/\/(?:slugger|minislugger|homefront|homeback|qbi|lang|qde|client)\.qunar\.com\/ script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/Qunar.loon.js?v=1, requires-body=true, timeout=10, tag=去哪儿去广告
+generic script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/Qunar.loon.js?v=1, timeout=10, tag=去哪儿清理运行状态
+
+[MitM]
+hostname = slugger.qunar.com, minislugger.qunar.com, homefront.qunar.com, homeback.qunar.com, qbi.qunar.com, lang.qunar.com, qde.qunar.com, client.qunar.com
