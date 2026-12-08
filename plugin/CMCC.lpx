@@ -1,0 +1,20 @@
+# ================================================================
+# CMCC.lpx —— 中国移动去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/CMCC.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=中国移动去广告
+#!desc=拦截中国移动开屏广告资源目录，返回空响应。
+#!author=aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaMobile.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rewrite]
+^https?:\/\/res\.app\.coc\.10086\.cn\/qwhdcdn_cmcc-cs_cn\/prd-mgcenter\/ reject-200
+
+[MitM]
+hostname = res.app.coc.10086.cn
