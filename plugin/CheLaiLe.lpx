@@ -1,0 +1,115 @@
+# ================================================================
+# CheLaiLe.lpx —— 车来了去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/CheLaiLe.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 脚本已 vendoring 到本仓库 script/CheLaiLe.loon.js（aoomee/Loon-Adblock scripts/CheLaiLe.loon.js（commit fa60c721））
+# 本地修正：注意：含一条全设备 UDP 443（QUIC）拦截，App 会回落 TCP，一般无感
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=车来了去广告
+#!desc=屏蔽车来了广告接口、营销流量位、广告图片与第三方广告 SDK。
+#!author=CaoXiaoMann, aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Chelaile.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rule]
+# 屏蔽 QUIC / HTTP3（UDP 443）
+# 车来了部分请求会走 HTTP/3，Loon 无法解密 QUIC，这些请求会绕过 MITM 直连，
+# 表现为「广告时有时无」：走 H2 时被拦，走 H3 时广告回来，且无法复现。
+# 屏蔽后 App 自动回落到 HTTP/2，即可被正常拦截。
+# 该规则全设备生效，其他 App 也会回落 TCP，一般无感；若某 App 异常可删掉这行
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+# 车来了自有广告、埋点、统计
+DOMAIN,ad.chelaile.net.cn,REJECT
+DOMAIN,atrace.chelaile.net.cn,REJECT
+DOMAIN,logs.chelaile.net.cn,REJECT
+# 智能营销素材 CDN（7.6.7 起横幅 bigIcon 走这里，域名级拦截不依赖解密）
+DOMAIN-SUFFIX,smartimg.chelaile.net.cn,REJECT
+# 亿广广告联盟
+DOMAIN-SUFFIX,yg84.com,REJECT
+# 穿山甲（字节）广告 SDK
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN,lf-cdn-tos.bytescm.com,REJECT
+DOMAIN,webcast-open.douyin.com,REJECT
+# 巨量 / 火山引擎广告 SDK
+DOMAIN,mssdk.volces.com,REJECT
+DOMAIN,apmplus.volces.com,REJECT
+DOMAIN,vod-license-m.volccdn.com,REJECT
+# 腾讯广告（广点通）：只挑子域，不整域拦 gdt.qq.com，避免误伤 QQ 体系
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,win.gdt.qq.com,REJECT
+DOMAIN,v2mi.gdt.qq.com,REJECT
+DOMAIN,c3.gdt.qq.com,REJECT
+DOMAIN,v.gdt.qq.com,REJECT
+DOMAIN,t.gdt.qq.com,REJECT
+DOMAIN,v3.gdt.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN,tdid.m.qq.com,REJECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,qzs.gdtimg.com,REJECT
+DOMAIN,tencent-ssp.66mobi.com,REJECT
+# 百度广告
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+DOMAIN,mobads-logs.baidu.com,REJECT
+DOMAIN-SUFFIX,pos.baidu.com,REJECT
+DOMAIN-SUFFIX,sofire.baidu.com,REJECT
+DOMAIN,nadvideo2.baidu.com,REJECT
+DOMAIN,feed-image.baidu.com,REJECT
+# 百度视频广告的动态 CDN 回源镜像，共用 CDN 池，影响其他 App 可单独删
+DOMAIN-SUFFIX,jomoxc.com,REJECT
+# 其他广告联盟 / 归因
+DOMAIN-SUFFIX,1rtb.com,REJECT
+DOMAIN,rtb.julang.taobao.com,REJECT
+DOMAIN,qh-material.taobao.com,REJECT
+DOMAIN,gungnir.xiaojukeji.com,REJECT
+DOMAIN,orzonera.yingt.fun,REJECT
+# 推送 SDK 统计上报（不影响离线推送与到站提醒）
+DOMAIN,ali-stats.jpush.cn,REJECT
+DOMAIN,gd-stats.jpush.cn,REJECT
+[Rewrite]
+# 首页流量位：用 reject。home 的响应结构未验证（抓包中一直被拦，从未拿到真实响应），
+# 用脚本清字段可能无效，reject 是实测有效的做法
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/goocity\/flowPos\/home reject
+^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/goocity\/flowPos\/home reject
+# 广告 SDK 配置、广告任务、激励活动
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/adpub\/.* reject
+^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/adpub\/.* reject
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/encourage\/activity\/control reject
+^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/encourage\/activity\/control reject
+# 「发现」页内容配置（下发聚合栏目，指向 bus-stroll-new 信息流 H5）
+# 拦掉后发现页变空白。底部 tab 图标是原生控件，无法移除。
+# 若发现其他页面异常，注释掉这两行
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/content\/agg\/tab\/info reject
+^https?:\/\/cdn\.web\.chelaile\.net\.cn\/info-flow\/ reject
+# 运营位信息流
+^https?:\/\/web\.chelaile\.net\.cn\/api\/operative_position\/ reject
+# VIP 页的广告任务接口
+^https?:\/\/www\.chelaile\.net\.cn\/feserver\/vip-page\/api\/adpub\/ reject
+# 埋点：UDID 过滤 / 数据分析
+^https?:\/\/(api|cdn\.api)\.chelaile(?:app)?(?:\.net)?\.cn\/DataAnalysisInfo\/.* reject
+# 活动广告位
+^https?:\/\/[^\/]*chelaile\.net\.cn\/goocity\/advert\/.* reject
+^https?:\/\/[^\/]*chelaileapp\.cn\/goocity\/advert\/.* reject
+# 广告图片：配置已被脚本置空时这些不会触发，作为兜底保留
+# pic1 仅 /adv/ 目录是广告，同域其他路径为业务图
+^https?:\/\/pic1\.chelaile\.net\.cn\/adv\/.* reject-img
+^https?:\/\/image3\.chelaile\.net\.cn\/qb5ZXXzk\.png.* reject-img
+^https?:\/\/quanyi\.yh-jiudian\.com\/activity8\/.* reject-img
+# VIP 页图片：会让 VIP 页配图加载失败，介意可注释
+^https?:\/\/[^\/]*chelaile\.net\.cn\/feserver\/vip-page\/images\/.* reject-img
+^https?:\/\/[^\/]*chelaileapp\.cn\/feserver\/vip-page\/images\/.* reject-img
+[Script]
+# 只处理 listByPos（「我的」页等流量位），home 交给上面的 reject
+# requires-body=1 不能漏，否则脚本拿不到 $response.body 会静默失败
+http-response ^https?:\/\/(api|cdn\.api)\.chelaile(?:app)?(?:\.net)?\.cn\/goocity\/flowPos\/listByPos script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/CheLaiLe.loon.js?v=1, requires-body=true, timeout=10, tag=车来了流量位清理
+[MitM]
+hostname = api.chelaile.net.cn, cdn.api.chelaile.net.cn, api.chelaileapp.cn, cdn.api.chelaileapp.cn, web.chelaile.net.cn, cdn.web.chelaile.net.cn, www.chelaile.net.cn, image3.chelaile.net.cn, pic1.chelaile.net.cn, quanyi.yh-jiudian.com
