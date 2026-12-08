@@ -1,0 +1,21 @@
+# ================================================================
+# Huazhu.lpx —— 华住会去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/Huazhu.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=华住会去广告
+#!desc=拦截华住会开屏广告与首页弹窗接口。
+#!author=树
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/huazhu.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rewrite]
+^https?:\/\/hweb-manager\.huazhu\.com\/start\/getAppStartPage(?:\?.*)?$ reject-dict
+^https?:\/\/hweb-manager\.huazhu\.com\/notice\/getAppPopupNotifyAlert(?:\?.*)?$ reject-dict
+
+[MitM]
+hostname = hweb-manager.huazhu.com
