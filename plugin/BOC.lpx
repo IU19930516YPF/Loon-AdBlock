@@ -1,0 +1,28 @@
+# ================================================================
+# BOC.lpx —— 中国银行去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/BOC.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=中国银行去广告
+#!desc=屏蔽中国银行 App 广告图片与广告下发域名。
+#!author=思南, zirawell
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/boc.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rule]
+DOMAIN,iisp-oidea.mbs.boc.cn,REJECT
+DOMAIN,iisp.mbs.boc.cn,REJECT
+
+[Rewrite]
+^https?:\/\/mbs\.boc\.cn\/ubas-mgateway-static\/images\/advertType\/.+\.jpg reject-dict
+^https?:\/\/mbs\.boc\.cn\/ubas-mgateway-static\/images\/theme\/ reject-dict
+^https?:\/\/cdn1\.mbs\.boc\.cn\/ubas-mgateway-static\/images\/advertType\/.+\.jpg reject-dict
+^https?:\/\/cdn1\.mbs\.boc\.cn\/ubas-mgateway-static\/images\/theme\/ reject-dict
+^https?:\/\/cdn1\.mbs\.boc\.cn\/ubas-mgateway-static\/images\/\/theme\/ reject-dict
+
+[MitM]
+hostname = mbs.boc.cn, cdn1.mbs.boc.cn
