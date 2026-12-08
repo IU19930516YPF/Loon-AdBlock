@@ -1,0 +1,42 @@
+# ================================================================
+# Keep.lpx —— Keep 去广告（Loon 插件）
+# 来源：aoomee/Loon-Adblock（plugins/Keep.lpx，上游更新 2026-12-07；并入本仓库 2026-12-08）
+# 脚本已 vendoring 到本仓库 script/Keep.js（ishowshu/qx script/keep.js（main 分支 2026-12-08 拉取））
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=Keep去广告
+#!desc=移除 Keep 开屏广告、弹窗与推广内容。
+#!author=树先生
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Keep.png
+#!tag=去广告
+#!date=2026-12-07
+#!loon_version=3.2.1
+
+[Rule]
+DOMAIN,hc-ssp.sm.cn,REJECT
+DOMAIN,httpdns.calorietech.com,REJECT
+
+[Rewrite]
+# keep广告
+^https:\/\/kad\.gotokeep\.com\/op-engine-webapp\/v\d\/ad reject-dict
+^https:\/\/api\.gotokeep\.com\/op-engine-webapp\/v\d\/ad\/preload reject-dict
+# 搜索页榜单
+^https:\/\/api\.gotokeep\.com\/search\/v5\/hotCourse\/list reject-dict
+# 热门搜索
+^https:\/\/api\.gotokeep\.com\/search\/v4\/hotword\/list\? reject-dict
+# 搜索关键词
+^https:\/\/api\.gotokeep\.com\/search\/v6\/default\/keyword\/list\? reject-dict
+^https:\/\/api\.gotokeep\.com\/anno\/v1\/upgrade\/check$ reject-dict
+^https:\/\/api\.gotokeep\.com\/guide-webapp\/v1\/popup\/getPopUp reject-dict
+
+# > keep简化
+^https:\/\/api\.gotokeep\.com\/twins\/v1\/social\/tab\/friends response-body-json-jq '.data.modules |= map(select(.positions | type == "object" and (has("recommendReason") | not) and (has("recommendUsers") | not)))'
+
+[Script]
+http-response ^https:\/\/api\.gotokeep\.com\/config\/v3\/basic\? script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/Keep.js?v=1, requires-body=true, tag=底部tab、发现tab项的顶部
+
+
+[MitM]
+hostname = api.gotokeep.com, kad.gotokeep.com
