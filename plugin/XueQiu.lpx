@@ -1,0 +1,38 @@
+# ================================================================
+# XueQiu.lpx —— 雪球去广告（Loon 插件）
+# 来源：son.zhiaon.top Surge 模块「雪球」（fmz200/wool_scripts XueQiu.sgmodule，
+#       2026-12-15 扫描圈选后转 Loon 原生语法）
+# Loon 适配：Surge [Map Local] 返回 {} 改为 [Rewrite] reject-dict（同为返回空 JSON）；
+#       原 MITM 含 9 个雪球直连 IP，已全部去掉，只保留 3 个域名收窄范围
+#       （重写匹配靠域名，IP 直连的开屏请求可能漏拦，属收窄取舍）。
+# 注意：需开启 MITM 并信任证书才生效；某些广告需清除缓存或重装 App 才消失。
+# ================================================================
+
+#!name=雪球去广告
+#!desc=去除雪球开屏、首页横幅/推荐卡、直播热门卡等广告与推广。某些广告需清除缓存或重新安装 App 才生效。
+#!author=fmz200
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/XueQiu.png
+#!tag=去广告
+#!date=2026-12-15
+#!loon_version=3.2.1
+
+[Rule]
+DOMAIN-SUFFIX,ad.xueqiu.com,REJECT
+
+[Rewrite]
+^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json\?channel=1&height=932 reject-dict
+^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.+home_visitor_relation_config reject-dict
+^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json\?channel=1&location=0&model=6&page=4 reject-dict
+^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json\?channel=1&location=0&model=1&page=(4|6) reject-dict
+^https:\/\/api\.xueqiu\.com\/ucprofile\/api\/user\/batchGetUserBasicInfo\.json reject-dict
+^https:\/\/api\.xueqiu\.com\/lightsnow\/launch\/plan\/bee\/query\.json\?channel=1&ip_label=&label_json=.+new_customer=1 reject-dict
+^https:\/\/api\.xueqiu\.com\/lightsnow\/optional\/banner\/query\.json reject-dict
+^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.+cube_detail_bottom_operation_trade_button reject-dict
+^https:\/\/api\.xueqiu\.com\/recommend-proxy\/card\/zj_card\.json\?feed_id=207 reject-dict
+^https:\/\/api\.xueqiu\.com\/recommend-proxy\/card\/portfolio_tab_symbol\.json reject-dict
+^https:\/\/stock\.xueqiu\.com\/v5\/stock\/group\/recommend\/default\/list\.json reject-dict
+^https:\/\/api\.xueqiu\.com\/livestream\/structure\/live\/hotCard\.json reject-dict
+
+[MITM]
+hostname = api.xueqiu.com,open.xueqiu.com,stock.xueqiu.com
