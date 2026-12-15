@@ -1,0 +1,39 @@
+# ================================================================
+# TencentVideo.lpx —— 腾讯视频去广告（Loon 插件）
+# 来源：son.zhiaon.top Surge 模块 Hey腾讯视频 v1.31（Hey-sayiwanna/Surge-Modules，
+#       2026-12-15 扫描圈选后转 Loon 原生语法）
+# 脚本已 vendoring 到本仓库 script/TencentVideo.loon.js 并审计：
+#       外联仅底栏「好片」图标 raw.githubusercontent.com，无回传。
+# Loon 适配：REJECT-NO-DROP→REJECT；参数改 [Argument]；二进制脚本 bodyBytes。
+# 注意：需开启 MITM 并信任证书才生效。
+# ================================================================
+
+#!name=腾讯视频去广告
+#!desc=v1.31：支持腾讯视频 9.04.90。去除开屏、片头和暂停广告及首页信息流广告，精简详情页和个人中心（去掉「更多功能」），底栏按版本自动处理（参数 tabbar 可改）。
+#!author=Hey-sayiwanna
+#!homepage=https://github.com/Hey-sayiwanna/Surge-Modules
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TencentVideo.png
+#!tag=去广告
+#!date=2026-12-15
+#!loon_version=3.2.1
+
+[Argument]
+tabbar = select,"自动","好片","首页+会员+我的","全部",tag=底栏,desc=自动=按版本选（9.04.66及以前冷启动两次后只留首页/会员/我的，之后把好物换成好片）；好片=只换好物；首页+会员+我的=只留三格（仅9.04.66及以前有效）；全部=原样
+
+[Rule]
+# 腾讯 HTTPDNS：拒绝后 App 改用系统 DNS，不卡启动
+IP-CIDR,119.29.29.98/32,REJECT,no-resolve
+# 私有旁路调度域名
+DOMAIN,iacc.stgw.qq.com,REJECT
+DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,v6-accvideo.wns.qq.com,REJECT
+DOMAIN,accvideo.wns.qq.com,REJECT
+DOMAIN,disp-qryapi.3g.qq.com,REJECT
+
+[Script]
+http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/TencentVideo.loon.js?v=1.31, requires-body=true, binary-body-mode=true, max-size=524288, timeout=10, argument=[{tabbar}], tag=腾讯视频-tRPC请求, enable=true
+http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/TencentVideo.loon.js?v=1.31, requires-body=true, binary-body-mode=true, max-size=2097152, timeout=10, argument=[{tabbar}], tag=腾讯视频-二进制响应, enable=true
+http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path=https://raw.githubusercontent.com/IU19930516YPF/Loon-AdBlock/main/script/TencentVideo.loon.js?v=1.31, requires-body=true, max-size=262144, timeout=10, argument=[{tabbar}], tag=腾讯视频-远程配置, enable=true
+
+[MITM]
+hostname = i.video.qq.com,iacc.qq.com,config.ab.qq.com,rdelivery.qq.com
