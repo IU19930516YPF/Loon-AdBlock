@@ -37,6 +37,35 @@ DOMAIN,ad.zijieapi.com,REJECT
 DOMAIN-REGEX,^ads\d+-normal(-[a-z0-9]+)?\.zijieapi\.com$,REJECT
 DOMAIN-REGEX,^p\d+-ad(-sign)?\.byteimg\.com$,REJECT
 
+# 开屏广告 SDK 域名（2026-12-26 手机抓包 1010-1014 实测，只拦确认的广告 SDK/素材域名，不碰业务/登录/支付/内容 CDN）
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,beizi.biz,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN-SUFFIX,adbiding.com,REJECT
+DOMAIN-SUFFIX,baihemob.com,REJECT
+DOMAIN-SUFFIX,adwangmai.com,REJECT
+DOMAIN-SUFFIX,halomobi.com,REJECT
+DOMAIN-SUFFIX,feedsads.cn,REJECT
+DOMAIN-SUFFIX,fancydsp.com,REJECT
+DOMAIN-SUFFIX,yiweiads.cn,REJECT
+DOMAIN,bridgeads.massx.com,REJECT
+DOMAIN,sspapi.qingxuntech.cn,REJECT
+DOMAIN,ssp-api.futongjieti.cn,REJECT
+DOMAIN,st.appsad.cn,REJECT
+DOMAIN,c.tobidad.cn,REJECT
+DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT
+DOMAIN,sdk-track.66mobi.com,REJECT
+DOMAIN,adimage.bwton.com,REJECT
+DOMAIN,gdfp.gifshow.com,REJECT
+DOMAIN,mediation-cfg.adn-plus.com.cn,REJECT
+DOMAIN,e.api.adwanji.com,REJECT
+DOMAIN-SUFFIX,bridgeoos.com,REJECT
+DOMAIN-SUFFIX,fancyapi.com,REJECT
+DOMAIN,r.ibluefrog.com,REJECT
+DOMAIN,trk3.asleyu.com,REJECT
+DOMAIN,v.madboxi.com,REJECT
+DOMAIN,event.ycbian.com,REJECT
+
 # 知乎去广告
 DOMAIN,appcloud.zhihu.com,REJECT
 DOMAIN,appcloud2.in.zhihu.com,REJECT
@@ -820,6 +849,8 @@ RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/r
 https://dynamicad.kfc.com.cn/api/app5/homepage/ai/popup - reject-200
 # 闲鱼开屏去广告（splash.ads 请求级 reject-dict，2026-10-22 并入；源 kelee FleaMarket_remove_ads / fmz200 XianYu.lpx）
 ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\/ reject-dict
+# 转转开屏（getOpenScreen 请求级 reject-dict，2026-12-26 抓包实测）
+^https:\\/\\/app\.zhuanzhuan\.com\\/zz\\/v2\\/zzlogic\\/getOpenScreen reject-dict
 # 汽水音乐广告（/luna 广告族请求级 reject-200，2026-10-22 并入；源 ddgksf2013 QiShuiMusicAds.conf v1.0.6，仅取广告三条，jq 类净化 Loon 不支持未并入）
 ^https:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,3}\/luna\/media_ads reject-200
 ^https:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,3}\/luna\/ads reject-200
