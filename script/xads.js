@@ -1,5 +1,8 @@
 /*
- * X 去广告 v1.0.1（Loon http-response）
+ * X 去广告 v1.0.2（Loon http-response）
+ * v1.0.2：同步 fmz200/wool_scripts X_ads.js（2026-12-30）新增推广判定——
+ *         tweet_results.result.promotedMetadata 嵌套位、clientEventInfo 的
+ *         injectionType=ForYouPromoted、entryId 中缀 -promoted-tweet-。
  * v1.0.1：插件侧匹配收窄到时间线类接口；脚本加安全网——摘除数超过候选条目一半
  *         （疑似结构变化/误匹配）时整份原样放行并打 [XAds] safety bail 日志。
  * 维护：豆包（入仓 IU19930516YPF/Loon-AdBlock，scripts-24h-maintain 巡检）
@@ -20,7 +23,7 @@
  * 无 $response 上下文（手动运行）安静退出。
  */
 (function () {
-  var VERSION = "1.0.1";
+  var VERSION = "1.0.2";
   var TAG = "X去广告";
 
   if (typeof $response === "undefined" || !$response || typeof $response.body !== "string") {
@@ -64,17 +67,32 @@
     return null;
   }
 
+  function isPromotedClientEvent(ce) {
+    return !!(ce && ce.details && ce.details.timelinesDetails &&
+      ce.details.timelinesDetails.injectionType === "ForYouPromoted");
+  }
+
   function isBadElement(el) {
     if (!el || typeof el !== "object") return false;
-    // 推荐模块：按 entryId 前缀
     if (typeof el.entryId === "string") {
+      if (el.entryId.indexOf("cursor-") === 0) return false; // 游标永不移除
+      // 推荐模块：按 entryId 前缀；推广条目另认中缀 -promoted-tweet-
       for (var i = 0; i < MODULE_PREFIXES.length; i++) {
         if (el.entryId.indexOf(MODULE_PREFIXES[i]) === 0) return true;
       }
+      if (el.entryId.indexOf("-promoted-tweet-") !== -1) return true;
     }
-    // 推广推文/推广内容：itemContent 带 promotedMetadata（精确路径，不深搜，避免误伤整串回复）
+    // 推广推文/推广内容（精确路径，不深搜，避免误伤整串回复）：
+    // itemContent.promotedMetadata，或嵌套在 tweet_results.result.promotedMetadata
     var ic = itemContentOf(el);
-    if (ic && ic.promotedMetadata) return true;
+    if (ic) {
+      if (ic.promotedMetadata) return true;
+      if (ic.tweet_results && ic.tweet_results.result && ic.tweet_results.result.promotedMetadata) return true;
+    }
+    // clientEventInfo 与 itemContent 同级（content / item / 元素本身）
+    if (isPromotedClientEvent(el.clientEventInfo)) return true;
+    if (el.content && isPromotedClientEvent(el.content.clientEventInfo)) return true;
+    if (el.item && isPromotedClientEvent(el.item.clientEventInfo)) return true;
     return false;
   }
 
