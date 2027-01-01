@@ -24,6 +24,7 @@ PUBG / HSBC专用 / wise专用 / PayPal_美国专用），未命中的流量走�
 | `plugin/AdBlockPlus.plugin` | **去广告强力版**：740 条开屏/广告 URL 拦截（含美团 openscreen 新接口）+ 52 条广告清理脚本 + 知乎去广告，拦截开屏广告以及所有广告 | 配置 → 插件 → 右上角 + → 从链接导入 |
 | `plugin/VirtualLocation.plugin` | **虚拟定位**（独立自研）：修改 Apple 网络定位返回坐标实现虚拟定位，在插件设置里填经纬度 | 配置 → 插件 → 右上角 + → 从链接导入 |
 | `rule/Routing.snippet` | 分流规则片段（[Rule] 整段）：按个人策略组定制，App → 策略组映射 + 国内直连 + 兜底 | 配置 → 编辑配置 → [Rule] 区粘贴（见文件头使用方法） |
+| `rule/AWAvenue-Ads.list` | 秋风 AWAvenue 纯广告档增量（135 条精确域名，去重补缺，已并入一键订阅） | 规则 → 右上角 + → 从链接导入 |
 | `rule/Ximalaya.list` | 喜马拉雅去广告规则（38 条，已并入一键订阅） | 规则 → 右上角 + → 从链接导入 |
 | `rule/JD.list` | 京东去广告规则（配合 JD 插件脚本使用，已并入一键订阅） | 规则 → 右上角 + → 从链接导入 |
 | `rule/NeteaseMusic.list` | 网易云音乐去广告规则（7 条，已并入一键订阅） | 规则 → 右上角 + → 从链接导入 |
